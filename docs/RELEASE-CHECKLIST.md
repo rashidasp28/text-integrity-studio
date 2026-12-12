@@ -20,16 +20,28 @@ audit, CycloneDX SBOM generation and regression automation.
 - [x] pip-audit reports no known dependency vulnerabilities for the 7.2.0 `main` commit
 - [x] CycloneDX SBOM is generated for the 7.2.0 `main` commit
 - [x] Windows, macOS and Linux standalone artifacts rebuilt from the 7.2.0 `main` commit in the [three-platform build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/48960237856)
-- [ ] Verify the packaged PDF import regression in each standalone application
-- [ ] Independently verify the executable checksums in each uploaded `SHA256SUMS.txt` and record the package hashes
+- [x] Verify the packaged PDF import regression in each standalone application
+- [x] Independently verify the executable checksums in each uploaded `SHA256SUMS.txt` and record the package hashes
 
-Future builds run an automated packaged PDF-import smoke check and verify
-executable checksums before upload. The boxes above remain open for the
-current build until new three-platform evidence is available; interactive
-acceptance and independent artifact verification remain separate gates.
+The [12 December 2026 three-platform build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/48972563362)
+passed the packaged PDF-import smoke check and checksum-verification steps on
+Windows, macOS and Linux. The smoke check imports a one-page selectable-text
+PDF and checks extracted text, page count and layout warning. It does not
+replace the interactive acceptance tests below.
 
-GitHub reports these SHA-256 digests for the uploaded artifact ZIP archives from
-that build. They are **archive digests, not checksums of the packaged executables**:
+The uploaded artifact ZIP archives were downloaded independently. Each ZIP's
+SHA-256 matched GitHub's reported artifact digest, and each executable's
+SHA-256 matched the `SHA256SUMS.txt` inside that downloaded archive:
+
+| Platform | Artifact ZIP SHA-256 | Executable SHA-256 |
+|---|---|---|
+| Linux | `f98180a03dcb506f292fb8520c4b8494b9155af03c66e8326d8068a138a231c3` | `b028a0ac62b2f21114de4c48da70c6f986f64ac88a9471589c03844facf85654` |
+| macOS | `814ec9426f6703e3a8a8e3049ed62b51f64aff223c545f3dff40d1f5cd325164` | `8f99327b19fda44fd2eb55cb8c64dcaa0cf1b332b68d963cf8671c4012aa28f6` |
+| Windows | `ec86eeeafaf6fde5c7ee383dc5e3040e5eb3d7986ec8e749de5849baa72d5038` | `9a1776b5ad1cc6786576b9c15e86a38c7882daaec71d79b16f50bcdedfccf242` |
+
+GitHub reported these SHA-256 digests for the earlier 7.2.0 rebuild's uploaded
+artifact ZIP archives. They are **archive digests, not checksums of the packaged
+executables**, and remain historical evidence:
 
 - Linux archive: `sha256:aa56bd77fee9a6c3d65c3fcf890df2a39c14911d40ecc4c678a50db369c6f634`
 - macOS archive: `sha256:6d4b5be47b88295c7f15afea56f33e3810430e95da960e6b2ae822f36b676f8d`
