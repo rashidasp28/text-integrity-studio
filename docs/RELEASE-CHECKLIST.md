@@ -23,6 +23,11 @@ audit, CycloneDX SBOM generation and regression automation.
 - [ ] Verify the packaged PDF import regression in each standalone application
 - [ ] Independently verify the executable checksums in each uploaded `SHA256SUMS.txt` and record the package hashes
 
+Future builds run an automated packaged PDF-import smoke check and verify
+executable checksums before upload. The boxes above remain open for the
+current build until new three-platform evidence is available; interactive
+acceptance and independent artifact verification remain separate gates.
+
 GitHub reports these SHA-256 digests for the uploaded artifact ZIP archives from
 that build. They are **archive digests, not checksums of the packaged executables**:
 
