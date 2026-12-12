@@ -43,6 +43,14 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Build standalone application
         run: pyinstaller --clean --noconfirm text-integrity-studio.spec
+      - name: Smoke-test PDF import in standalone application
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            ./dist/Text-Integrity-Studio.exe --smoke-pdf
+          else
+            ./dist/Text-Integrity-Studio --smoke-pdf
+          fi
       - name: Record checksum
         shell: bash
         run: |
@@ -51,6 +59,15 @@ jobs:
             sha256sum Text-Integrity-Studio* > SHA256SUMS.txt
           else
             shasum -a 256 Text-Integrity-Studio* > SHA256SUMS.txt
+          fi
+      - name: Verify checksum
+        shell: bash
+        run: |
+          cd dist
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum -c SHA256SUMS.txt
+          else
+            shasum -a 256 -c SHA256SUMS.txt
           fi
       - uses: actions/upload-artifact@v7
         with:

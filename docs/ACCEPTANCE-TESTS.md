@@ -3,6 +3,12 @@
 Record the operating system, executable checksum, result and evidence for each
 test. A failed critical test blocks v1.0.0.
 
+The three-platform build runs an automated offline smoke check against each
+standalone executable. It imports a one-page selectable-text PDF and checks
+the extracted text, page count and layout warning. This checks bundled PDF
+support but does not replace the interactive AT-09 or AT-10 acceptance tests.
+The build also verifies each generated executable checksum before upload.
+
 | ID | Test | Expected result | Priority |
 |---|---|---|---|
 | AT-01 | Start application offline | Local interface opens on 127.0.0.1 | Critical |
