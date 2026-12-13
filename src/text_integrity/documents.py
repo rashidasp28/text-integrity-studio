@@ -14,6 +14,7 @@ from defusedxml.common import DefusedXmlException
 
 
 MAX_FILE_BYTES = 4 * 1024 * 1024
+MAX_ENCODED_FILE_CHARACTERS = 4 * ((MAX_FILE_BYTES + 2) // 3)
 MAX_ARCHIVE_ENTRIES = 2_000
 MAX_UNCOMPRESSED_BYTES = 20 * 1024 * 1024
 MAX_PDF_PAGES = 200
@@ -56,6 +57,8 @@ class _SafeHTMLText(HTMLParser):
 def _decode_payload(encoded: str) -> bytes:
     if not isinstance(encoded, str):
         raise ValueError("Document content must be base64 text.")
+    if len(encoded) > MAX_ENCODED_FILE_CHARACTERS:
+        raise ValueError("Document exceeds the 4 MB import limit.")
     try:
         data = base64.b64decode(encoded, validate=True)
     except (ValueError, TypeError) as error:
