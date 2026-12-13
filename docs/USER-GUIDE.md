@@ -18,7 +18,8 @@ opens at `http://127.0.0.1:8765`. Press `Ctrl+C` in the terminal to stop it.
 
 TXT, Markdown, HTML, DOCX and PDF can be imported. DOCX and PDF are extracted
 to text for inspection. The application does not currently write cleaned DOCX
-or PDF files. Scanned PDFs require OCR and are not supported.
+or PDF files. Imports are limited to 4 MB, including through the command-line
+`extract` command. Scanned PDFs require OCR and are not supported.
 
 ## Interpreting results
 

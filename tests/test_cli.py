@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from text_integrity.cli import main
+from text_integrity.documents import MAX_FILE_BYTES
 
 
 class CliTests(unittest.TestCase):
@@ -157,6 +158,21 @@ class CliTests(unittest.TestCase):
                 "Supported document types are TXT, Markdown, HTML, DOCX and PDF",
                 stderr.getvalue(),
             )
+
+    def test_extract_rejects_oversized_file_without_unbounded_read(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "oversized.txt"
+            with source.open("wb") as document:
+                document.seek(MAX_FILE_BYTES)
+                document.write(b"x")
+            stderr = io.StringIO()
+
+            with patch.object(Path, "read_bytes", side_effect=AssertionError("unbounded read")):
+                with redirect_stderr(stderr):
+                    exit_code = main(["extract", str(source)])
+
+            self.assertEqual(exit_code, 2)
+            self.assertIn("Document exceeds the 4 MB import limit", stderr.getvalue())
 
     def test_missing_input_returns_controlled_error(self):
         stderr = io.StringIO()

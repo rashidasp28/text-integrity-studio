@@ -8,8 +8,8 @@ import json
 import sys
 from pathlib import Path
 
+from .documents import MAX_FILE_BYTES, import_document
 from .engine import clean, inspect
-from .documents import import_document
 from .multilingual import analyse_scripts
 from .rewrite import analyse_rewrite, apply_rewrite
 
@@ -59,7 +59,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "extract":
             document_path = Path(args.input)
-            result = import_document(document_path.name, base64.b64encode(document_path.read_bytes()).decode("ascii"))
+            with document_path.open("rb") as document:
+                data = document.read(MAX_FILE_BYTES + 1)
+            if len(data) > MAX_FILE_BYTES:
+                raise ValueError("Document exceeds the 4 MB import limit.")
+            result = import_document(document_path.name, base64.b64encode(data).decode("ascii"))
             if args.output:
                 Path(args.output).write_text(result["text"], encoding="utf-8")
             else:

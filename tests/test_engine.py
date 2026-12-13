@@ -5,11 +5,13 @@ import sys
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from text_integrity import __version__, analyse_rewrite, analyse_scripts, apply_rewrite, clean, import_document, inspect, inspect_payloads
+from text_integrity.documents import MAX_ENCODED_FILE_CHARACTERS, MAX_FILE_BYTES
 from text_integrity.studio import build_diff, process_api
 from text_integrity.integrity import build_integrity_audit, review_integrity
 
@@ -39,6 +41,22 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(result["format"], "html")
         self.assertIn("Title", result["text"])
         self.assertNotIn("secret", result["text"])
+
+    def test_oversized_encoded_document_is_rejected_before_decode(self):
+        oversized = "A" * (MAX_ENCODED_FILE_CHARACTERS + 1)
+        with patch(
+            "text_integrity.documents.base64.b64decode",
+            side_effect=AssertionError("decoded oversized input"),
+        ):
+            with self.assertRaisesRegex(ValueError, "Document exceeds the 4 MB import limit"):
+                import_document("oversized.txt", oversized)
+
+    def test_encoded_document_size_boundary(self):
+        data = b"x" * MAX_FILE_BYTES
+        result = import_document("limit.txt", base64.b64encode(data).decode("ascii"))
+        self.assertEqual(result["character_count"], MAX_FILE_BYTES)
+        with self.assertRaisesRegex(ValueError, "Document exceeds the 4 MB import limit"):
+            import_document("oversized.txt", base64.b64encode(data + b"x").decode("ascii"))
 
     def test_docx_document_adapter_extracts_paragraphs(self):
         xml = b'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
