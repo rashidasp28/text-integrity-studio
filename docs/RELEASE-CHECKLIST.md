@@ -8,7 +8,23 @@ The current release dependency is `pypdf` 7.3.1, merged to `main` on
 Its [dependency PR](https://github.com/rashidasp28/text-integrity-studio/pull/25)
 and merged `main` commit passed corpus validation and release readiness.
 The [three-platform build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/49241151301)
-contains the current dependency; review its status before distributing artifacts.
+for that commit passed its packaged PDF smoke test and checksum steps on
+Windows, macOS and Linux. Its uploaded ZIP archives were downloaded and
+independently checked on 14 December 2026. Each ZIP's SHA-256 matched the
+digest reported by GitHub, and the executable inside each ZIP matched its
+bundled `SHA256SUMS.txt`:
+
+| Platform | Artifact ZIP SHA-256 | Executable SHA-256 |
+|---|---|---|
+| Linux | `ca57d03cdbaaf6cac451eb56c30a0f47bb269dba4dded2bd8fe960a8d015ab68` | `bb66bd0228e1932d1183e5ade404c4c977bdafe5be68171c9e306999a03d0ddb` |
+| macOS | `62265b38ca897127cf4183715e51f282dbec91aec9270b6dd58a396f4a24c18b` | `80c49eb2692a8b72ecf7bda3ee6fda6f22e0db1b551cefef377d879e8ce7285e` |
+| Windows | `f5f5e4bc2dfb0276c8e5897b38f0b91c1c716c612cac12fe67c72b0cb2d1d06f` | `804afe7d5b0388a2b55edd572b3ec381147ef81d840049d04be52efeb80067b5` |
+
+The verification can be repeated with `python scripts/verify_release_artifact.py
+<downloaded-artifact.zip> --expected-archive-sha256 <GitHub-artifact-digest>`.
+These checks establish the integrity of these downloaded archives against the
+reported digests and bundled manifests, not reproducibility across separate
+builds or suitability for public release.
 
 ### Historical 7.2.0 evidence
 
