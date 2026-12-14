@@ -2,8 +2,17 @@
 
 ## Automated gates
 
-The current release dependency is `pypdf` 7.2.0, merged to `main` on
-12 December 2026 as commit
+The current release dependency is `pypdf` 7.3.1, merged to `main` on
+14 December 2026 as commit
+[`6450a4d`](https://github.com/rashidasp28/text-integrity-studio/commit/6450a4d5e6651c72353a45028d9834ccaa95c2c9).
+Its [dependency PR](https://github.com/rashidasp28/text-integrity-studio/pull/25)
+and merged `main` commit passed corpus validation and release readiness.
+The [three-platform build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/49241151301)
+contains the current dependency; review its status before distributing artifacts.
+
+### Historical 7.2.0 evidence
+
+The earlier `pypdf` 7.2.0 was merged to `main` on 12 December 2026 as commit
 [`f125afc`](https://github.com/rashidasp28/text-integrity-studio/commit/f125afca9c10d43650abf624bc6d28169c35cba2).
 The dependency pull-request commit `4609b058948e7233351b3231aff259fa50766f78`
 passed [Phase 0 corpus validation](https://github.com/rashidasp28/text-integrity-studio/actions/runs/46289274244)

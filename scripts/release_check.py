@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import tomllib
 from pathlib import Path
 
 
@@ -31,6 +32,34 @@ def run_checks(*, production: bool = False) -> dict[str, object]:
     for relative in REQUIRED_FILES:
         exists = (ROOT / relative).is_file()
         checks.append({"check": f"required-file:{relative}", "passed": exists, "blocking": True})
+    requirements = ROOT / "requirements-runtime.txt"
+    if requirements.is_file():
+        notice_paths = (ROOT / "docs/THIRD-PARTY-NOTICES.md", ROOT / "docs/LICENSING-STATUS.md")
+        pins = [
+            line.strip() for line in requirements.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        dependencies = project.get("project", {}).get("dependencies", [])
+        checks.append({
+            "check": "runtime-pins-match-project",
+            "passed": sorted(pins) == sorted(dependencies),
+            "blocking": True,
+        })
+        for line in pins:
+            pin = re.fullmatch(r"([A-Za-z0-9_.-]+)==([A-Za-z0-9_.+-]+)", line)
+            checks.append({"check": f"runtime-pin-format:{line}", "passed": pin is not None, "blocking": True})
+            if pin is None:
+                continue
+            name, version = pin.groups()
+            for path in notice_paths:
+                content = path.read_text(encoding="utf-8") if path.is_file() else ""
+                documented = set(re.findall(rf"\b{re.escape(name)}\s+(\d+(?:\.\d+)+)\b", content))
+                checks.append({
+                    "check": f"runtime-notice:{path.name}:{name}",
+                    "passed": documented == {version},
+                    "blocking": True,
+                })
     version = project_version()
     checks.append({"check": "release-candidate-version", "passed": version == "0.8.0", "blocking": True, "value": version})
     licence_path = ROOT / "LICENSE"
