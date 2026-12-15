@@ -51,6 +51,16 @@ class ReleaseArtifactTests(unittest.TestCase):
             expected = hashlib.sha256(path.read_bytes()).hexdigest()
             self.assertEqual(verify_artifact(path, expected)["executable_sha256"], checksum)
 
+    def test_rejects_manifest_for_different_executable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "release.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("dist/Text-Integrity-Studio", b"standalone")
+                archive.writestr("dist/SHA256SUMS.txt", "0" * 64 + "  Other-Application\n")
+            expected = hashlib.sha256(path.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(ValueError, "different executable"):
+                verify_artifact(path, expected)
+
     def test_rejects_duplicate_members(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "release.zip"

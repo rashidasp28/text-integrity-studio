@@ -2,6 +2,23 @@
 
 ## Automated gates
 
+The current application build includes the local HTTP security fix merged as
+[`4d2cf3f`](https://github.com/rashidasp28/text-integrity-studio/commit/4d2cf3ff4628fa425b8e0ea1be4d52a9787c7df1).
+Its [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/49535283440)
+passed packaged PDF smoke and checksum steps. The uploaded archives were
+downloaded and independently verified on 15 December 2026 against GitHub's
+reported ZIP digests and each executable's bundled `SHA256SUMS.txt`:
+
+| Platform | Artifact ZIP SHA-256 | Executable SHA-256 |
+|---|---|---|
+| Linux | `bb73b8bdcfe4e08f0983c14b3ac9ff78bb745848648cad8a5763a7f8fbb5735e` | `35ab9587677f9114140ff97961a40e9103ed05738b5fb5a462cfb832c2862c72` |
+| macOS | `ba617d72fae56002c83d6f176e4e667c2922eb31096c2355697cd392a3171689` | `f7bbdd7d24c39c5c60b70630c5227aae80305c2b10a97c40073b76750bc03520` |
+| Windows | `5d495f0867f00fc7f21537fee5c63fe9ae0928464bfdf23a7ee426b5fe7652b1` | `3e45a0bdd5614036e8fa946e062c6c45842fe43afe13624df49d5453945c5c97` |
+
+These are integrity checks, not evidence of reproducibility, signing or
+interactive platform acceptance. The earlier pypdf 7.3.1 build evidence below
+remains historical after the security fix.
+
 The current release dependency is `pypdf` 7.3.1, merged to `main` on
 14 December 2026 as commit
 [`6450a4d`](https://github.com/rashidasp28/text-integrity-studio/commit/6450a4d5e6651c72353a45028d9834ccaa95c2c9).
