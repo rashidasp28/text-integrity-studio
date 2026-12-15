@@ -3,6 +3,10 @@
 ## Boundaries reviewed
 
 - The local server accepts connections only on loopback addresses.
+- The local browser server rejects foreign Host and Origin headers, requires
+  JSON POSTs, and rejects non-positive or oversized request lengths. This
+  reduces DNS-rebinding and cross-site request risks; it does not replace
+  independent browser security testing.
 - Request bodies, individual documents, archives, extracted text and batch files
   have explicit limits.
 - DOCX input is processed as data. Archive paths, macros, entry counts,
@@ -22,6 +26,8 @@ tests and CycloneDX SBOM generation. Reports are retained as workflow artifacts.
 - PyInstaller executables are not yet signed.
 - DOCX and PDF parsers process complex attacker-controlled formats.
 - The browser interface has not completed independent penetration testing.
+- The loopback API has no per-session authentication; other local processes can
+  still send HTTP requests with trusted headers.
 - Unicode policies can produce false positives in multilingual material.
 - Cross-run binary reproducibility has not been independently established;
   dependencies are pinned, and each artifact carries its own checksum.
