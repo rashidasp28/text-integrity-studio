@@ -110,6 +110,14 @@ def process_api(path: str, payload: dict[str, Any]) -> Any:
 class StudioHandler(BaseHTTPRequestHandler):
     server_version = "TextIntegrityStudio/0.8.0"
 
+    def _trusted_host(self) -> str | None:
+        hosts = self.headers.get_all("Host", [])
+        if len(hosts) != 1:
+            return None
+        host = hosts[0].lower()
+        port = self.server.server_port
+        return host if host in {f"127.0.0.1:{port}", f"localhost:{port}"} else None
+
     def _json(self, status: HTTPStatus, body: Any) -> None:
         content = json.dumps(body, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
@@ -121,8 +129,22 @@ class StudioHandler(BaseHTTPRequestHandler):
         self.wfile.write(content)
 
     def do_POST(self) -> None:  # noqa: N802
+        host = self._trusted_host()
+        origins = self.headers.get_all("Origin", [])
+        if host is None or len(origins) != 1 or origins[0].lower() != f"http://{host}":
+            self._json(HTTPStatus.FORBIDDEN, {"error": "Requests must originate from this local studio."})
+            return
+        if self.headers.get("Content-Type", "").partition(";")[0].strip().lower() != "application/json":
+            self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Requests must use application/json."})
+            return
         try:
-            length = int(self.headers.get("Content-Length", "0"))
+            lengths = self.headers.get_all("Content-Length", [])
+            if len(lengths) != 1 or self.headers.get("Transfer-Encoding") is not None:
+                raise ValueError("Exactly one Content-Length header is required.")
+            length = int(lengths[0])
+            if length <= 0:
+                self._json(HTTPStatus.BAD_REQUEST, {"error": "A non-empty request body is required."})
+                return
             if length > MAX_REQUEST_BYTES:
                 self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "Request exceeds the 6 MB API limit."})
                 return
@@ -132,6 +154,9 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
 
     def do_GET(self) -> None:  # noqa: N802
+        if self._trusted_host() is None:
+            self.send_error(HTTPStatus.FORBIDDEN)
+            return
         requested = urlparse(self.path).path
         relative = "index.html" if requested == "/" else requested.lstrip("/")
         if ".." in Path(relative).parts:
