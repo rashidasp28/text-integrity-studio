@@ -107,3 +107,7 @@ Automated checks do not replace platform-specific human acceptance tests.
 - [ ] Privacy and security documentation reviewed
 
 Version 1.0.0 must not be tagged until every critical gate is complete.
+The `python scripts/release_check.py --production` gate requires version
+`1.0.0`, the reviewed signing marker and every human-gate checkbox above. A
+checked box records a human decision; it does not substitute for the test,
+review or signing evidence. Keep that evidence with the release review.
