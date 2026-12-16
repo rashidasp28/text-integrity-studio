@@ -17,6 +17,17 @@ REQUIRED_FILES = (
     "docs/THIRD-PARTY-NOTICES.md", "docs/LICENSING-STATUS.md",
     "packaging/SIGNING.md", "requirements-runtime.txt",
 )
+PRODUCTION_APPROVALS = (
+    "Acceptance tests completed on Windows",
+    "Acceptance tests completed on macOS",
+    "Acceptance tests completed on Linux",
+    "Project licence legal review recorded",
+    "Third-party notices reviewed",
+    "Windows signing certificate configured",
+    "Apple signing identity and notarisation configured",
+    "Linux distribution/signing decision recorded",
+    "Privacy and security documentation reviewed",
+)
 
 
 def project_version() -> str:
@@ -61,7 +72,11 @@ def run_checks(*, production: bool = False) -> dict[str, object]:
                     "blocking": True,
                 })
     version = project_version()
-    checks.append({"check": "release-candidate-version", "passed": version == "0.8.0", "blocking": True, "value": version})
+    expected_version = "1.0.0" if production else "0.8.0"
+    checks.append({
+        "check": "production-version" if production else "release-candidate-version",
+        "passed": version == expected_version, "blocking": True, "value": version,
+    })
     licence_path = ROOT / "LICENSE"
     licence_selected = licence_path.is_file() and "MIT License" in licence_path.read_text(encoding="utf-8")
     checks.append({
@@ -75,6 +90,20 @@ def run_checks(*, production: bool = False) -> dict[str, object]:
         "blocking": production,
         "note": "Required for v1.0.0; recorded but non-blocking for v0.8.0 RC.",
     })
+    checklist = ROOT / "docs" / "RELEASE-CHECKLIST.md"
+    human_gates = (
+        checklist.read_text(encoding="utf-8").partition("## Human gates\n")[2]
+        if checklist.is_file() else ""
+    )
+    approved = {
+        match.group(1) for match in re.finditer(r"^- \[x\] (.+)$", human_gates, re.MULTILINE)
+    }
+    for label in PRODUCTION_APPROVALS:
+        checks.append({
+            "check": f"human-approval:{label}", "passed": label in approved,
+            "blocking": production,
+            "note": "A checked item records human approval, not automated acceptance evidence.",
+        })
     failed = [item for item in checks if item["blocking"] and not item["passed"]]
     return {
         "version": version,

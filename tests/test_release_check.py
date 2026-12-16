@@ -9,6 +9,41 @@ from scripts import release_check
 
 
 class ReleaseMetadataTests(unittest.TestCase):
+    def test_production_requires_every_human_approval(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in release_check.REQUIRED_FILES:
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            (root / "pyproject.toml").write_text(
+                '[project]\nversion = "1.0.0"\ndependencies = []\n', encoding="utf-8"
+            )
+            (root / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+            (root / "packaging/SIGNING-READY").touch()
+            checklist = root / "docs/RELEASE-CHECKLIST.md"
+            approved = "## Human gates\n\n" + "".join(
+                f"- [x] {label}\n" for label in release_check.PRODUCTION_APPROVALS
+            )
+            with patch.object(release_check, "ROOT", root):
+                checklist.write_text(approved, encoding="utf-8")
+                ready = release_check.run_checks(production=True)
+                for label in release_check.PRODUCTION_APPROVALS:
+                    checklist.write_text(
+                        approved.replace(f"- [x] {label}", f"- [ ] {label}"),
+                        encoding="utf-8",
+                    )
+                    report = release_check.run_checks(production=True)
+                    self.assertIn(f"human-approval:{label}", report["blocking_failures"])
+                    self.assertFalse(report["passed"])
+                checklist.write_text(approved, encoding="utf-8")
+                (root / "pyproject.toml").write_text(
+                    '[project]\nversion = "0.8.0"\ndependencies = []\n', encoding="utf-8"
+                )
+                wrong_version = release_check.run_checks(production=True)
+            self.assertTrue(ready["passed"])
+            self.assertIn("production-version", wrong_version["blocking_failures"])
+
     def test_runtime_notices_match_pinned_versions(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
