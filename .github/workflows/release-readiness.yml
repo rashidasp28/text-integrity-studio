@@ -31,7 +31,7 @@ jobs:
       - name: Release gate verification
         run: python scripts/release_check.py --output release-readiness.json
       - name: Static security analysis
-        run: bandit -r src -ll -ii -f json -o bandit-report.json
+        run: bandit -r src scripts -ll -ii -f json -o bandit-report.json
       - name: Dependency vulnerability audit
         run: pip-audit --requirement requirements-runtime.txt --format=json --output=pip-audit-report.json
       - name: Generate CycloneDX SBOM
