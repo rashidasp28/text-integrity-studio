@@ -28,6 +28,8 @@ class ReleaseMetadataTests(unittest.TestCase):
             with patch.object(release_check, "ROOT", root):
                 checklist.write_text(approved, encoding="utf-8")
                 ready = release_check.run_checks(production=True)
+                tagged_ready = release_check.run_checks(github_ref="refs/tags/v1.0.0")
+                tagged_mismatch = release_check.run_checks(github_ref="refs/tags/v1.0.1")
                 for label in release_check.PRODUCTION_APPROVALS:
                     checklist.write_text(
                         approved.replace(f"- [x] {label}", f"- [ ] {label}"),
@@ -42,7 +44,34 @@ class ReleaseMetadataTests(unittest.TestCase):
                 )
                 wrong_version = release_check.run_checks(production=True)
             self.assertTrue(ready["passed"])
+            self.assertTrue(tagged_ready["passed"])
+            self.assertEqual(tagged_ready["release_level"], "production")
+            self.assertIn("tag-matches-project-version", tagged_mismatch["blocking_failures"])
             self.assertIn("production-version", wrong_version["blocking_failures"])
+
+    def test_version_tag_selects_production_gate_and_must_match_project(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "pyproject.toml").write_text(
+                '[project]\nversion = "0.8.0"\ndependencies = []\n', encoding="utf-8"
+            )
+            with patch.object(release_check, "ROOT", root):
+                branch = release_check.run_checks(github_ref="refs/heads/main")
+                candidate = release_check.run_checks(github_ref="refs/tags/v0.8.0")
+                mismatched = release_check.run_checks(github_ref="refs/tags/v0.8.1")
+                production = release_check.run_checks(github_ref="refs/tags/v1.0.0")
+            self.assertEqual(branch["release_level"], "release-candidate")
+            self.assertEqual(candidate["release_level"], "release-candidate")
+            self.assertNotIn("tag-matches-project-version", candidate["blocking_failures"])
+            self.assertIn("tag-matches-project-version", mismatched["blocking_failures"])
+            self.assertEqual(production["release_level"], "production")
+            self.assertIn("production-version", production["blocking_failures"])
+
+    def test_standalone_build_passes_ref_into_release_gate(self):
+        workflow = (
+            Path(__file__).resolve().parents[1] / ".github/workflows/build-alpha.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('release_check.py --github-ref "${{ github.ref }}"', workflow)
 
     def test_runtime_notices_match_pinned_versions(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -111,3 +111,7 @@ The `python scripts/release_check.py --production` gate requires version
 `1.0.0`, the reviewed signing marker and every human-gate checkbox above. A
 checked box records a human decision; it does not substitute for the test,
 review or signing evidence. Keep that evidence with the release review.
+The standalone build workflow passes its GitHub ref to this gate: a `v1.*` tag
+uses production checks, and every tag must match the project version. This
+prevents a v1.0.0 tag from taking the release-candidate-only path. Signing and
+acceptance evidence still require human review before a production release.

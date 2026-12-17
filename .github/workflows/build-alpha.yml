@@ -38,7 +38,7 @@ jobs:
         run: python -m pip install . pyinstaller==6.15.0
       - name: Run regression tests
         run: |
-          python scripts/release_check.py --output release-readiness.json
+          python scripts/release_check.py --github-ref "${{ github.ref }}" --output release-readiness.json
           python scripts/validate_corpus.py
           python -m unittest discover -s tests -v
       - name: Build standalone application
