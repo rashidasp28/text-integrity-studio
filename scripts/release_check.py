@@ -38,7 +38,8 @@ def project_version() -> str:
     return match.group(1)
 
 
-def run_checks(*, production: bool = False) -> dict[str, object]:
+def run_checks(*, production: bool = False, github_ref: str = "") -> dict[str, object]:
+    production = production or github_ref.startswith("refs/tags/v1.")
     checks: list[dict[str, object]] = []
     for relative in REQUIRED_FILES:
         exists = (ROOT / relative).is_file()
@@ -72,6 +73,13 @@ def run_checks(*, production: bool = False) -> dict[str, object]:
                     "blocking": True,
                 })
     version = project_version()
+    if github_ref.startswith("refs/tags/"):
+        checks.append({
+            "check": "tag-matches-project-version",
+            "passed": github_ref == f"refs/tags/v{version}",
+            "blocking": True,
+            "value": github_ref,
+        })
     expected_version = "1.0.0" if production else "0.8.0"
     checks.append({
         "check": "production-version" if production else "release-candidate-version",
@@ -117,9 +125,10 @@ def run_checks(*, production: bool = False) -> dict[str, object]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--production", action="store_true")
+    parser.add_argument("--github-ref", default="")
     parser.add_argument("--output")
     args = parser.parse_args()
-    report = run_checks(production=args.production)
+    report = run_checks(production=args.production, github_ref=args.github_ref)
     rendered = json.dumps(report, indent=2) + "\n"
     if args.output:
         Path(args.output).write_text(rendered, encoding="utf-8")
