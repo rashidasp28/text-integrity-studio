@@ -70,6 +70,14 @@ class StudioHttpTests(unittest.TestCase):
             headers={"Origin": f"http://127.0.0.1:{port}", "Content-Type": "text/plain"},
         ), 415)
 
+    def test_non_object_json_returns_client_error_without_stopping_server(self):
+        port = self.server.server_port
+        headers = {"Origin": f"http://127.0.0.1:{port}", "Content-Type": "application/json"}
+        for body in ("[]", "null", '"text"'):
+            with self.subTest(body=body):
+                self.assertEqual(self.request("POST", "/api/inspect", body=body, headers=headers), 400)
+        self.assertEqual(self.request("POST", "/api/inspect", body='{"text":"A"}', headers=headers), 200)
+
     def test_negative_content_length_does_not_read_unbounded_data(self):
         port = self.server.server_port
         self.assertEqual(self.request(

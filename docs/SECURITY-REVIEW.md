@@ -9,6 +9,8 @@
   independent browser security testing.
 - Request bodies, individual documents, archives, extracted text and batch files
   have explicit limits.
+- The local API rejects JSON values other than an object with a client error,
+  so malformed top-level requests do not abort the request handler.
 - DOCX input is processed as data. Archive paths, macros, entry counts,
   decompressed sizes and compression ratios are checked.
 - HTML script, style and noscript content is excluded during extraction.
