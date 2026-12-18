@@ -40,6 +40,8 @@ def build_diff(original: str, output: str) -> list[dict[str, str]]:
 
 
 def process_api(path: str, payload: dict[str, Any]) -> Any:
+    if not isinstance(payload, dict):
+        raise ValueError("The JSON request body must be an object.")
     if path == "/api/document/import":
         return import_document(payload.get("name"), payload.get("content"))
     if path == "/api/batch":
