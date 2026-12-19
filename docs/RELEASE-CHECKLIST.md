@@ -2,7 +2,20 @@
 
 ## Automated gates
 
-The current application build includes the local HTTP security fix merged as
+The current `main` release-candidate build is commit
+[`f39e8e7`](https://github.com/rashidasp28/text-integrity-studio/commit/f39e8e759819da0eecdaac0860375320ddbd0e0d),
+which includes the non-object JSON request fix. Its
+[Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/50291044662)
+passed on 18 December 2026, including packaged PDF smoke and generated
+checksum verification steps. The corresponding
+[corpus](https://github.com/rashidasp28/text-integrity-studio/actions/runs/50291044623)
+and [release-readiness](https://github.com/rashidasp28/text-integrity-studio/actions/runs/50291044627)
+workflows also passed. These automated checks do not establish independent
+artifact download verification, binary reproducibility, signing or interactive
+platform acceptance for this commit.
+
+The previous independently verified application build includes the local HTTP
+security fix merged as
 [`4d2cf3f`](https://github.com/rashidasp28/text-integrity-studio/commit/4d2cf3ff4628fa425b8e0ea1be4d52a9787c7df1).
 Its [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/49535283440)
 passed packaged PDF smoke and checksum steps. The uploaded archives were
