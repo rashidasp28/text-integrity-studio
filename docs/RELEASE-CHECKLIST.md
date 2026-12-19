@@ -2,7 +2,7 @@
 
 ## Automated gates
 
-The current `main` release-candidate build is commit
+The latest standalone release-candidate build reviewed here is from commit
 [`f39e8e7`](https://github.com/rashidasp28/text-integrity-studio/commit/f39e8e759819da0eecdaac0860375320ddbd0e0d),
 which includes the non-object JSON request fix. Its
 [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/50291044662)
