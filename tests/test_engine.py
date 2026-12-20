@@ -172,6 +172,7 @@ class EngineTests(unittest.TestCase):
     def test_long_repetitive_diff_round_trip(self):
         original, output = "ab" * 2000, "ba" * 2000
         diff = build_diff(original, output)
+        self.assertEqual([part["operation"] for part in diff], ["replace"])
         self.assertEqual("".join(part["original"] for part in diff), original)
         self.assertEqual("".join(part["output"] for part in diff), output)
 
