@@ -11,6 +11,9 @@
   have explicit limits.
 - The local API rejects JSON values other than an object with a client error,
   so malformed top-level requests do not abort the request handler.
+- Long text uses a coarser diff alignment to avoid costly matching on common
+  repeated-character inputs. The original and output remain reconstructible;
+  unusually shaped input may still require substantial processing time.
 - DOCX input is processed as data. Archive paths, macros, entry counts,
   decompressed sizes and compression ratios are checked.
 - HTML script, style and noscript content is excluded during extraction.

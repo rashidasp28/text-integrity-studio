@@ -169,6 +169,13 @@ class EngineTests(unittest.TestCase):
         self.assertEqual("".join(part["original"] for part in diff), "old")
         self.assertEqual("".join(part["output"] for part in diff), "bold")
 
+    def test_long_repetitive_diff_round_trip(self):
+        original, output = "ab" * 2000, "ba" * 2000
+        diff = build_diff(original, output)
+        self.assertEqual([part["operation"] for part in diff], ["replace"])
+        self.assertEqual("".join(part["original"] for part in diff), original)
+        self.assertEqual("".join(part["output"] for part in diff), output)
+
     def test_integrity_review_reconciles_author_year_citation(self):
         report = review_integrity(
             "Evidence supports this (Smith, 2024).\n\nReferences\nSmith, J. (2024). Example study."

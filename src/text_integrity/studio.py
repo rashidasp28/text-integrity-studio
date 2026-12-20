@@ -29,7 +29,7 @@ def build_diff(original: str, output: str) -> list[dict[str, str]]:
     """Return safe, character-level diff segments for presentation."""
     segments: list[dict[str, str]] = []
     for operation, old_start, old_end, new_start, new_end in SequenceMatcher(
-        None, original, output, autojunk=False
+        None, original, output, autojunk=max(len(original), len(output)) >= 2000
     ).get_opcodes():
         segments.append({
             "operation": operation,
