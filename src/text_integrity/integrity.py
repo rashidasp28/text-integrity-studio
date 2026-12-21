@@ -150,7 +150,9 @@ def review_integrity(
     findings.extend(corpus_findings)
 
     requested_exclusions = exclusions or []
-    if not isinstance(requested_exclusions, list) or not all(item in ALLOWED_EXCLUSIONS for item in requested_exclusions):
+    if not isinstance(requested_exclusions, list) or not all(
+        isinstance(item, str) and item in ALLOWED_EXCLUSIONS for item in requested_exclusions
+    ):
         raise ValueError("Invalid integrity-review exclusion.")
     excluded_findings: list[IntegrityFinding] = []
     active_findings: list[IntegrityFinding] = []
