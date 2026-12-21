@@ -78,6 +78,16 @@ class StudioHttpTests(unittest.TestCase):
                 self.assertEqual(self.request("POST", "/api/inspect", body=body, headers=headers), 400)
         self.assertEqual(self.request("POST", "/api/inspect", body='{"text":"A"}', headers=headers), 200)
 
+    def test_nested_integrity_exclusion_returns_client_error_without_stopping_server(self):
+        port = self.server.server_port
+        headers = {"Origin": f"http://127.0.0.1:{port}", "Content-Type": "application/json"}
+        self.assertEqual(self.request(
+            "POST", "/api/integrity", body='{"text":"A claim.","exclusions":[[]]}', headers=headers,
+        ), 400)
+        self.assertEqual(self.request(
+            "POST", "/api/integrity", body='{"text":"A claim."}', headers=headers,
+        ), 200)
+
     def test_negative_content_length_does_not_read_unbounded_data(self):
         port = self.server.server_port
         self.assertEqual(self.request(
