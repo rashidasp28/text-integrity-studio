@@ -201,6 +201,12 @@ class EngineTests(unittest.TestCase):
         report = process_api("/api/integrity", {"text": "No citations here."})
         self.assertIn("Turnitin score prediction", report["disclaimer"])
 
+    def test_integrity_review_rejects_nested_exclusions(self):
+        for exclusions in ([[]], [{}], [42], ["unknown"]):
+            with self.subTest(exclusions=exclusions):
+                with self.assertRaisesRegex(ValueError, "Invalid integrity-review exclusion"):
+                    review_integrity("A claim.", exclusions=exclusions)
+
     def test_unicode_tag_payload_decodes(self):
         encoded = "".join(chr(0xE0000 + ord(character)) for character in "hello") + chr(0xE007F)
         report = inspect_payloads("Visible" + encoded)
