@@ -11,6 +11,8 @@
   have explicit limits.
 - The local API rejects JSON values other than an object with a client error,
   so malformed top-level requests do not abort the request handler.
+- Integrity-review exclusions reject nested or non-string JSON values with a
+  client error, leaving the local request handler available for later requests.
 - Long text uses a coarser diff alignment to avoid costly matching on common
   repeated-character inputs. The original and output remain reconstructible;
   unusually shaped input may still require substantial processing time.
