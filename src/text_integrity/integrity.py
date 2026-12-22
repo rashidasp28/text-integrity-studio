@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import asdict, dataclass
 from difflib import SequenceMatcher
 from typing import Any
@@ -63,16 +64,27 @@ def _reference_records(reference_text: str, base_offset: int) -> list[dict[str, 
 
 WORD = re.compile(r"\b[\w'’-]+\b", re.UNICODE)
 ALLOWED_EXCLUSIONS = {"bibliography", "quotation", "methods", "template", "legal", "common-technical"}
+MAX_MATCH_CANDIDATE_PAIRS = 2_000_000
 
 
 def _corpus_findings(body: str, sources: list[dict[str, str]], first_id: int) -> tuple[list[IntegrityFinding], set[int]]:
     """Find substantial exact-token overlap only in user-authorised sources."""
     body_tokens = [(match.group().casefold(), match.start(), match.end()) for match in WORD.finditer(body)]
     words = [item[0] for item in body_tokens]
+    body_counts = Counter(words)
+    candidate_pairs = 0
     findings: list[IntegrityFinding] = []
     covered: set[int] = set()
     for source_index, source in enumerate(sources):
         source_words = [match.group().casefold() for match in WORD.finditer(source["text"])]
+        candidate_pairs += sum(
+            body_counts[word] * count for word, count in Counter(source_words).items()
+        )
+        if candidate_pairs > MAX_MATCH_CANDIDATE_PAIRS:
+            raise ValueError(
+                "Authorised corpus comparison has too many repeated-token candidates; "
+                "use shorter or less repetitive text."
+            )
         blocks = SequenceMatcher(None, words, source_words, autojunk=False).get_matching_blocks()
         substantial = [block for block in blocks if block.size >= 12]
         if not substantial:
