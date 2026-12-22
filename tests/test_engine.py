@@ -279,6 +279,22 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["authorised_sources"], 1)
         self.assertGreater(report["metrics"]["matched_text_coverage_percent"], 90)
 
+    def test_authorised_corpus_rejects_high_repetition_instead_of_omitting_matches(self):
+        text = "word " * 1500
+        with self.assertRaisesRegex(ValueError, "too many repeated-token candidates"):
+            review_integrity(text, comparison_sources=[{"name": "own.txt", "text": text}])
+
+    def test_authorised_corpus_still_reports_repetition_within_budget(self):
+        text = "word " * 100
+        report = review_integrity(text, comparison_sources=[{"name": "own.txt", "text": text}])
+        self.assertEqual(report["metrics"]["matched_passages"], 1)
+
+    def test_authorised_corpus_budget_applies_across_sources(self):
+        text = "word " * 1000
+        sources = [{"name": f"own-{index}.txt", "text": text} for index in range(3)]
+        with self.assertRaisesRegex(ValueError, "too many repeated-token candidates"):
+            review_integrity(text, comparison_sources=sources)
+
     def test_integrity_review_exclusions_preserve_audit_evidence(self):
         report = review_integrity("Text.\n\nReferences\nSmith, J. (2024). Study.", exclusions=["bibliography"])
         self.assertEqual(report["findings"], [])
