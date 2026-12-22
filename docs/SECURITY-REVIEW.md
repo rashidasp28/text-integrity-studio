@@ -16,6 +16,9 @@
 - Long text uses a coarser diff alignment to avoid costly matching on common
   repeated-character inputs. The original and output remain reconstructible;
   unusually shaped input may still require substantial processing time.
+- Authorised-corpus comparison rejects excessive estimated repeated-token
+  matching work with a client error, rather than silently omitting matches.
+  This heuristic is not a strict worst-case execution-time guarantee.
 - DOCX input is processed as data. Archive paths, macros, entry counts,
   decompressed sizes and compression ratios are checked.
 - HTML script, style and noscript content is excluded during extraction.
