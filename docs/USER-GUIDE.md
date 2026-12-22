@@ -27,6 +27,9 @@ Character findings describe Unicode properties and configured actions. They do
 not prove AI authorship. Local corpus matches identify overlap only with files
 you deliberately provide. They are not plagiarism verdicts or predicted
 Turnitin scores.
+Very repetitive or large authorised comparisons may be rejected before
+matching when they exceed the local work budget. Shorten the selected source
+and retry; a rejection is not a finding of no overlap.
 
 ## Privacy
 

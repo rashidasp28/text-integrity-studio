@@ -1,6 +1,7 @@
 """The browser-facing local HTTP service must reject foreign origins."""
 
 import http.client
+import json
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
@@ -84,6 +85,16 @@ class StudioHttpTests(unittest.TestCase):
         self.assertEqual(self.request(
             "POST", "/api/integrity", body='{"text":"A claim.","exclusions":[[]]}', headers=headers,
         ), 400)
+        self.assertEqual(self.request(
+            "POST", "/api/integrity", body='{"text":"A claim."}', headers=headers,
+        ), 200)
+
+    def test_repetitive_corpus_returns_client_error_without_stopping_server(self):
+        port = self.server.server_port
+        headers = {"Origin": f"http://127.0.0.1:{port}", "Content-Type": "application/json"}
+        text = "word " * 1500
+        body = json.dumps({"text": text, "comparison_sources": [{"name": "own.txt", "text": text}]})
+        self.assertEqual(self.request("POST", "/api/integrity", body=body, headers=headers), 400)
         self.assertEqual(self.request(
             "POST", "/api/integrity", body='{"text":"A claim."}', headers=headers,
         ), 200)
