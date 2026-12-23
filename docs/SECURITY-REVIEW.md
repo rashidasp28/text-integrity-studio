@@ -13,6 +13,8 @@
   so malformed top-level requests do not abort the request handler.
 - Integrity-review exclusions reject nested or non-string JSON values with a
   client error, leaving the local request handler available for later requests.
+- The optional authorship-transparency statement accepts text only; a non-text
+  JSON value returns a client error without stopping later audit requests.
 - Long text uses a coarser diff alignment to avoid costly matching on common
   repeated-character inputs. The original and output remain reconstructible;
   unusually shaped input may still require substantial processing time.

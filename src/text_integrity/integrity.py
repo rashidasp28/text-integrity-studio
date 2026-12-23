@@ -198,6 +198,8 @@ def review_integrity(
 
 def build_integrity_audit(report: dict[str, Any], decisions: dict[str, str], transparency_statement: str = "") -> dict[str, Any]:
     """Apply reviewer decisions to findings without changing document text."""
+    if not isinstance(transparency_statement, str):
+        raise ValueError("Authorship transparency statement must be a string.")
     if not isinstance(decisions, dict) or not all(
         isinstance(key, str) and value in {"unresolved", "reviewed", "dismissed"}
         for key, value in decisions.items()
