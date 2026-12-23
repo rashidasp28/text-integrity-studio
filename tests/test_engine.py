@@ -307,6 +307,13 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(audit["metrics"]["reviewed"], 1)
         self.assertIn("author verified", audit["authorship_transparency_statement"])
 
+    def test_integrity_audit_rejects_non_text_transparency_statement(self):
+        report = review_integrity("A claim.")
+        for statement in ([], {}, None, 42):
+            with self.subTest(statement=statement):
+                with self.assertRaisesRegex(ValueError, "Authorship transparency statement must be a string"):
+                    build_integrity_audit(report, {}, statement)
+
 
 if __name__ == "__main__":
     unittest.main()
