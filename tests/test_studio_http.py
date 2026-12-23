@@ -99,6 +99,20 @@ class StudioHttpTests(unittest.TestCase):
             "POST", "/api/integrity", body='{"text":"A claim."}', headers=headers,
         ), 200)
 
+    def test_non_text_audit_statement_returns_client_error_without_stopping_server(self):
+        port = self.server.server_port
+        headers = {"Origin": f"http://127.0.0.1:{port}", "Content-Type": "application/json"}
+        payload = {"text": "A claim.",
+                   "report": {"findings": [], "disclaimer": "Local integrity diagnostics", "metrics": {}},
+                   "decisions": {}, "transparency_statement": []}
+        self.assertEqual(self.request(
+            "POST", "/api/integrity/audit", body=json.dumps(payload), headers=headers,
+        ), 400)
+        payload["transparency_statement"] = "The author verified the facts."
+        self.assertEqual(self.request(
+            "POST", "/api/integrity/audit", body=json.dumps(payload), headers=headers,
+        ), 200)
+
     def test_negative_content_length_does_not_read_unbounded_data(self):
         port = self.server.server_port
         self.assertEqual(self.request(
