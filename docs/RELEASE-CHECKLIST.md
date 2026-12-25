@@ -2,7 +2,18 @@
 
 ## Automated gates
 
-The latest standalone release-candidate build reviewed here is from commit
+The current `pypdf` 7.4.1 release-candidate build is from merged commit
+[`a740173`](https://github.com/rashidasp28/text-integrity-studio/commit/a74017390a0127a257dd06fca95072df5a5f4606).
+Its [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/51581087107)
+passed on 24 December 2026, including regression tests, packaged PDF-import
+smoke tests and generated-checksum verification on each platform. The matching
+[corpus](https://github.com/rashidasp28/text-integrity-studio/actions/runs/51581087117)
+and [release-readiness](https://github.com/rashidasp28/text-integrity-studio/actions/runs/51581087163)
+workflows passed. The latter includes Bandit, pip-audit, unit tests and SBOM
+generation. These CI checks do not establish independent artifact download
+verification, binary reproducibility, signing or interactive acceptance.
+
+The previous standalone release-candidate build reviewed here is from commit
 [`f39e8e7`](https://github.com/rashidasp28/text-integrity-studio/commit/f39e8e759819da0eecdaac0860375320ddbd0e0d),
 which includes the non-object JSON request fix. Its
 [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/50291044662)
