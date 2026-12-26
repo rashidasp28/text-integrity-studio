@@ -10,8 +10,24 @@ smoke tests and generated-checksum verification on each platform. The matching
 [corpus](https://github.com/rashidasp28/text-integrity-studio/actions/runs/51581087117)
 and [release-readiness](https://github.com/rashidasp28/text-integrity-studio/actions/runs/51581087163)
 workflows passed. The latter includes Bandit, pip-audit, unit tests and SBOM
-generation. These CI checks do not establish independent artifact download
-verification, binary reproducibility, signing or interactive acceptance.
+generation. These CI checks do not establish binary reproducibility, signing or
+interactive acceptance.
+
+The three uploaded archives from that build were downloaded and independently
+verified on 26 December 2026. Each ZIP's SHA-256 matched GitHub's reported
+artifact digest, and each packaged executable matched the `SHA256SUMS.txt`
+inside its downloaded archive:
+
+| Platform | Artifact ZIP SHA-256 | Executable SHA-256 |
+|---|---|---|
+| Linux | `2254431e12db00e088836dd1e8020225d011012eece84e5ad1bc678f862fdd0a` | `a28e26937bf47447f483e1f6bc2d1f2bd99e3468100034c7df16aa70f41e397e` |
+| macOS | `6a20a85e50ae0aa1c3bacadcae76a16372cc469627385622dc382079c0ae972e` | `077e6083f1116cedd33f8c8e1fd590f564f29a18381b2b9e73c6616053f4b1f0` |
+| Windows | `dcbc87c48073fd0f999515f682490efc30160a14b367cae03a144fcdc35876a1` | `a9355431ef7a45805403c9e23f7c22f1aa5da8d4b1980accb758daad9307471c` |
+
+The check used `scripts/verify_release_artifact.py` against each downloaded ZIP
+and GitHub-reported digest. It establishes integrity of these downloads against
+those digests and bundled manifests, not reproducibility across separate builds,
+signing or interactive platform acceptance.
 
 The previous standalone release-candidate build reviewed here is from commit
 [`f39e8e7`](https://github.com/rashidasp28/text-integrity-studio/commit/f39e8e759819da0eecdaac0860375320ddbd0e0d),
