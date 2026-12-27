@@ -7,7 +7,7 @@ import hashlib
 import json
 import re
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 MAX_EXECUTABLE_BYTES = 100 * 1024 * 1024
@@ -35,6 +35,13 @@ def verify_artifact(path: Path, expected_archive_sha256: str) -> dict[str, str]:
             names = archive.namelist()
             if len(names) != len(set(names)):
                 raise ValueError("Artifact ZIP has duplicate member names.")
+            for info in archive.infolist():
+                name = info.filename
+                parts = PurePosixPath(name).parts
+                if (not name or name.startswith("/") or "\\" in name
+                        or any(part in (".", "..") for part in name.split("/"))
+                        or (info.external_attr >> 16) & 0o170000 == 0o120000):
+                    raise ValueError("Artifact ZIP has an unsafe member path or link.")
             executables = [name for name in EXECUTABLES if name in names]
             if MANIFEST_PATH not in names or len(executables) != 1:
                 raise ValueError("Artifact ZIP must contain one executable and its checksum manifest.")
