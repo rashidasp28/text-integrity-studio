@@ -35,6 +35,9 @@ tests and CycloneDX SBOM generation. Reports are retained as workflow artifacts.
 
 ## Residual risks
 
+- Artifact verification rejects unsafe ZIP member paths and symbolic links before
+  accepting a downloaded release candidate. It does not make unsigned builds
+  trustworthy or prove cross-run reproducibility.
 - PyInstaller executables are not yet signed.
 - DOCX and PDF parsers process complex attacker-controlled formats.
 - The browser interface has not completed independent penetration testing.

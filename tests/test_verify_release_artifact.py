@@ -61,6 +61,30 @@ class ReleaseArtifactTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "different executable"):
                 verify_artifact(path, expected)
 
+    def test_rejects_unsafe_extra_member(self):
+        for member in ("../unexpected", "/absolute", "C:/drive", "dist\\unexpected"):
+            with self.subTest(member=member), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "release.zip"
+                checksum = self._archive(path)
+                with zipfile.ZipFile(path, "a") as archive:
+                    archive.writestr(member, b"unexpected")
+                checksum = hashlib.sha256(path.read_bytes()).hexdigest()
+                with self.assertRaisesRegex(ValueError, "unsafe member"):
+                    verify_artifact(path, checksum)
+
+    def test_rejects_symlink_member(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "release.zip"
+            self._archive(path)
+            link = zipfile.ZipInfo("dist/extra-link")
+            link.create_system = 3
+            link.external_attr = 0o120777 << 16
+            with zipfile.ZipFile(path, "a") as archive:
+                archive.writestr(link, "target")
+            checksum = hashlib.sha256(path.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(ValueError, "unsafe member"):
+                verify_artifact(path, checksum)
+
     def test_rejects_duplicate_members(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "release.zip"
