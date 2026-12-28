@@ -37,7 +37,9 @@ tests and CycloneDX SBOM generation. Reports are retained as workflow artifacts.
 
 - Artifact verification rejects unsafe ZIP member paths and symbolic links before
   accepting a downloaded release candidate. It does not make unsigned builds
-  trustworthy or prove cross-run reproducibility.
+  trustworthy or prove cross-run reproducibility. Regression tests construct
+  unsafe ZIP names directly so checks are portable across host platforms.
+  Verification checks original stored names before Windows path normalization.
 - PyInstaller executables are not yet signed.
 - DOCX and PDF parsers process complex attacker-controlled formats.
 - The browser interface has not completed independent penetration testing.

@@ -62,7 +62,7 @@ class ReleaseArtifactTests(unittest.TestCase):
                 verify_artifact(path, expected)
 
     def test_rejects_unsafe_extra_member(self):
-        for member in ("../unexpected", "/absolute", "C:/drive", "dist\\unexpected"):
+        for member in ("../unexpected", "/absolute", "C:/drive"):
             with self.subTest(member=member), tempfile.TemporaryDirectory() as directory:
                 path = Path(directory) / "release.zip"
                 checksum = self._archive(path)
@@ -71,6 +71,20 @@ class ReleaseArtifactTests(unittest.TestCase):
                 checksum = hashlib.sha256(path.read_bytes()).hexdigest()
                 with self.assertRaisesRegex(ValueError, "unsafe member"):
                     verify_artifact(path, checksum)
+
+    def test_rejects_backslash_member_on_all_platforms(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "release.zip"
+            self._archive(path)
+            with zipfile.ZipFile(path, "a") as archive:
+                archive.writestr("dist/unexpected", b"unexpected")
+            # ZIP writers on Windows normalize backslashes, so alter the stored
+            # member name in both headers without changing its byte length.
+            data = path.read_bytes().replace(b"dist/unexpected", b"dist\\unexpected")
+            path.write_bytes(data)
+            checksum = hashlib.sha256(data).hexdigest()
+            with self.assertRaisesRegex(ValueError, "unsafe member"):
+                verify_artifact(path, checksum)
 
     def test_rejects_symlink_member(self):
         with tempfile.TemporaryDirectory() as directory:

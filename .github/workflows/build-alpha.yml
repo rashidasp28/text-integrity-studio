@@ -2,6 +2,20 @@ name: Build standalone release candidate
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "packaging/**"
+      - "scripts/**"
+      - "tests/**"
+      - "text-integrity-studio.spec"
+      - "pyproject.toml"
+      - "requirements-runtime.txt"
+      - "docs/RELEASE-CHECKLIST.md"
+      - "docs/THIRD-PARTY-NOTICES.md"
+      - "docs/LICENSING-STATUS.md"
+      - ".github/workflows/build-alpha.yml"
   push:
     branches: [main]
     paths:
