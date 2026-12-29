@@ -24,7 +24,7 @@ This verifies those downloads against GitHub's digests and internal manifests.
 It does not establish signing, cross-run reproducibility or interactive
 platform acceptance. The 7.4.1 evidence below is retained as history.
 
-The current `pypdf` 7.4.1 release-candidate build is from merged commit
+The previous `pypdf` 7.4.1 release-candidate build is from merged commit
 [`a740173`](https://github.com/rashidasp28/text-integrity-studio/commit/a74017390a0127a257dd06fca95072df5a5f4606).
 Its [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/51581087107)
 passed on 24 December 2026, including regression tests, packaged PDF-import
