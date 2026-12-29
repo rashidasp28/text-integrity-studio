@@ -2,7 +2,29 @@
 
 ## Automated gates
 
-The current `pypdf` 7.4.1 release-candidate build is from merged commit
+The current `pypdf` 7.4.2 release-candidate build is from merged commit
+[`fd7f864`](https://github.com/rashidasp28/text-integrity-studio/commit/fd7f86448ffd89c4a414fd1b1889039fb9c2797f).
+Its [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/52331880503)
+passed on 29 December 2026 after the cancelled macOS job was retried. The
+matching [corpus](https://github.com/rashidasp28/text-integrity-studio/actions/runs/52331880413)
+and [release-readiness](https://github.com/rashidasp28/text-integrity-studio/actions/runs/52331880467)
+workflows passed, including unit tests, Bandit, pip-audit and SBOM generation.
+
+The three uploaded artifact ZIPs were downloaded and independently checked on
+29 December 2026. Each ZIP SHA-256 matched GitHub's reported artifact digest,
+and each executable SHA-256 matched the manifest bundled in that ZIP:
+
+| Platform | Artifact ZIP SHA-256 | Executable SHA-256 |
+|---|---|---|
+| Linux | `bab0d2d75d8d34950ab4d5d7830be15dffb83e71257e02e2e10ccfc809a468c1` | `85e8e6739813b655541b97d2e2b256daa858fb34a3185b4ccd55d1bb949480d2` |
+| macOS | `963278e3dfd049fd9d0f86faf9806db4a30dc64859efb8b453dc40a435145737` | `bdfa40e976872df579b2ff19aad2397c50333af020cd682e89df348db91a3207` |
+| Windows | `4c5da3f6bdbbe0184a143cd0ced157cf272586be7ce81c3f6d5195f61d5e323d` | `e74a77c117f134ed6ddb7e0c4eb26760898757e9260f8a26fee5277d22c8f8b0` |
+
+This verifies those downloads against GitHub's digests and internal manifests.
+It does not establish signing, cross-run reproducibility or interactive
+platform acceptance. The 7.4.1 evidence below is retained as history.
+
+The previous `pypdf` 7.4.1 release-candidate build is from merged commit
 [`a740173`](https://github.com/rashidasp28/text-integrity-studio/commit/a74017390a0127a257dd06fca95072df5a5f4606).
 Its [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/51581087107)
 passed on 24 December 2026, including regression tests, packaged PDF-import
