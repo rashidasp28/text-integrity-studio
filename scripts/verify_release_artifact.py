@@ -38,7 +38,7 @@ def verify_artifact(path: Path, expected_archive_sha256: str) -> dict[str, str]:
             for info in archive.infolist():
                 # Windows normalizes backslashes in filename; validate the stored name.
                 name = info.orig_filename
-                if (not name or name.startswith("/") or re.match(r"^[A-Za-z]:", name) or "\\" in name
+                if (not name or name.startswith("/") or re.match(r"^[A-Za-z]:", name) or "\\" in name or "\x00" in name
                         or any(part in (".", "..") for part in name.split("/"))
                         or (info.external_attr >> 16) & 0o170000 == 0o120000):
                     raise ValueError("Artifact ZIP has an unsafe member path or link.")
