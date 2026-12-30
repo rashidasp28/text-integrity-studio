@@ -86,6 +86,21 @@ class ReleaseArtifactTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsafe member"):
                 verify_artifact(path, checksum)
 
+    def test_rejects_nul_in_stored_member_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "release.zip"
+            self._archive(path)
+            with zipfile.ZipFile(path, "a") as archive:
+                archive.writestr("dist/extra", b"extra")
+            # ZIP readers truncate names at NUL; patch both equal-length headers.
+            data = path.read_bytes()
+            self.assertEqual(data.count(b"dist/extra"), 2)
+            data = data.replace(b"dist/extra", b"dist/x\x00tra")
+            path.write_bytes(data)
+            checksum = hashlib.sha256(data).hexdigest()
+            with self.assertRaisesRegex(ValueError, "unsafe member"):
+                verify_artifact(path, checksum)
+
     def test_rejects_symlink_member(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "release.zip"
