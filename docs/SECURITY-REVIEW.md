@@ -32,6 +32,9 @@
 
 The Release readiness workflow runs Bandit, pip-audit, corpus validation, unit
 tests and CycloneDX SBOM generation. Reports are retained as workflow artifacts.
+The standalone release-candidate build also reruns on main when release-verification
+scripts, regression tests, or the runtime pin file change, so a merged verifier or
+pin update receives cross-platform build and smoke-test evidence.
 
 ## Residual risks
 
