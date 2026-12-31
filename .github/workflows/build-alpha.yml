@@ -21,6 +21,9 @@ on:
     paths:
       - "src/**"
       - "packaging/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements-runtime.txt"
       - "text-integrity-studio.spec"
       - "pyproject.toml"
       - ".github/workflows/build-alpha.yml"
