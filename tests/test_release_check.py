@@ -73,6 +73,15 @@ class ReleaseMetadataTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn('release_check.py --github-ref "${{ github.ref }}"', workflow)
 
+    def test_main_build_covers_release_verifier_changes(self):
+        workflow = (
+            Path(__file__).resolve().parents[1] / ".github/workflows/build-alpha.yml"
+        ).read_text(encoding="utf-8")
+        push_triggers = workflow.split("  push:\n", 1)[1].split("\npermissions:", 1)[0]
+        for path in ("scripts/**", "tests/**", "requirements-runtime.txt"):
+            with self.subTest(path=path):
+                self.assertIn(f'      - "{path}"', push_triggers)
+
     def test_runtime_notices_match_pinned_versions(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
