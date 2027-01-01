@@ -1,8 +1,31 @@
 # Public release checklist
 
+The latest release-candidate build is from merged commit
+[`5b3a8aed`](https://github.com/rashidasp28/text-integrity-studio/commit/5b3a8aed97e0b7a32e407129d5dde61e3118671f).
+Its [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/52960564757)
+passed on 31 December 2026, along with the matching
+[corpus](https://github.com/rashidasp28/text-integrity-studio/actions/runs/52960564697)
+and [release-readiness](https://github.com/rashidasp28/text-integrity-studio/actions/runs/52960564766)
+workflows. The latter includes unit tests, Bandit, pip-audit and SBOM generation.
+The three uploaded artifact ZIPs were downloaded and independently verified on
+1 January 2027 using `scripts/verify_release_artifact.py` from that exact
+commit. Each archive SHA-256 matched GitHub's reported artifact digest, and
+each executable SHA-256 matched its bundled `SHA256SUMS.txt`:
+
+| Platform | Artifact ZIP SHA-256 | Executable SHA-256 |
+|---|---|---|
+| Linux | `276f665ae6176b068755ea051e9383d45940d56e743b351737f64a0c3fc6b236` | `386a999eeddc5020b57baae939dd1dd346eda41640405e474196b4129830e53a` |
+| macOS | `062b4a8c05c38d706d95531e1d79cf226f5379a67cfbd387bb94a380a40611d9` | `7f73a174a654f06a3f3d2400b72a492613b92f2ad27d2515e7b7d82e01d55b1e` |
+| Windows | `cfd6133ff0ad1b07e0c48d714ccd734e208e5d3022e996342b0d91ede08a8b42` | `5f7686e5f335411962b8321ef97fad7997f141fff3ad7e7f0245b83576b57fc3` |
+
+This checks the downloaded bytes against GitHub's artifact digests and the
+bundled manifests. It does not establish signing, cross-run reproducibility
+or interactive platform acceptance. The earlier build evidence below remains
+historical.
+
 ## Automated gates
 
-The current `pypdf` 7.4.2 release-candidate build is from merged commit
+The previous `pypdf` 7.4.2 release-candidate build is from merged commit
 [`fd7f864`](https://github.com/rashidasp28/text-integrity-studio/commit/fd7f86448ffd89c4a414fd1b1889039fb9c2797f).
 Its [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/52331880503)
 passed on 29 December 2026 after the cancelled macOS job was retried. The
