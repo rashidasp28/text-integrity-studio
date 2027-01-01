@@ -1,5 +1,7 @@
 # Public release checklist
 
+## Automated gates
+
 The latest release-candidate build is from merged commit
 [`5b3a8aed`](https://github.com/rashidasp28/text-integrity-studio/commit/5b3a8aed97e0b7a32e407129d5dde61e3118671f).
 Its [Windows, macOS and Linux build](https://github.com/rashidasp28/text-integrity-studio/actions/runs/52960564757)
@@ -22,8 +24,6 @@ This checks the downloaded bytes against GitHub's artifact digests and the
 bundled manifests. It does not establish signing, cross-run reproducibility
 or interactive platform acceptance. The earlier build evidence below remains
 historical.
-
-## Automated gates
 
 The previous `pypdf` 7.4.2 release-candidate build is from merged commit
 [`fd7f864`](https://github.com/rashidasp28/text-integrity-studio/commit/fd7f86448ffd89c4a414fd1b1889039fb9c2797f).
